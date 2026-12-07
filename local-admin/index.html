@@ -1,0 +1,65 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="admin-token" content="__ADMIN_TOKEN__"><title>棚の空き状況 管理画面</title><link rel="stylesheet" href="/admin.css"></head><body>
+<header><div><p class="eyebrow">アキバオーディオパーツセンター・ローカル専用</p><h1>棚の空き状況を管理</h1><p>①〜⑯の面ごとに状況を登録し、確認後に保存・コミットします。</p></div><button id="reload">ファイルを再読み込み</button></header>
+<main>
+<section class="panel" aria-labelledby="rentals-title">
+    <div class="viewer-title"><h2 id="rentals-title">委託期間の線表</h2><button id="rental-reload">線表を再読み込み</button></div>
+    <div class="toolbar">
+        <button id="rental-prev" aria-label="前月">前月</button>
+        <label>確認日 <input id="rental-day" type="date" required></label>
+        <button id="rental-next" aria-label="翌月">翌月</button>
+        <label><input id="rental-only-active" type="checkbox"> 確認日に契約期間内の行だけ表示</label>
+    </div>
+    <p class="note">日付を選ぶと当日の契約を確認できます。「棚を表示」で対応する棚と利用面を3D図に表示します。終了日が空欄の行は継続として表示します。</p>
+    <p id="rental-summary" role="status"></p>
+    <div id="rental-timeline" class="rental-timeline" tabindex="0" role="region" aria-label="委託期間の月間線表"></div>
+    <div class="toolbar rental-actions">
+        <button id="rental-create" class="primary" hidden>Excelからローカル線表を作成</button>
+        <button id="rental-add" disabled>契約を追加</button>
+        <button id="rental-download" disabled>Excelをダウンロード</button>
+        <button id="rental-drive-open" disabled>Google Drive用に保存</button>
+    </div>
+    <dialog id="rental-edit">
+        <form id="rental-form">
+            <h2 id="rental-edit-title">契約を編集</h2>
+            <div class="rental-fields">
+                <label>委託者名 <input name="customer" maxlength="1000" required></label>
+                <label>状況 <input name="status" maxlength="1000"></label>
+                <label>委託方法 <input name="type" list="rental-types" maxlength="1000"></label>
+                <label><span id="rental-location-label">展示場所</span>
+                    <select name="location" aria-labelledby="rental-location-label">
+                        <option value="">未選択</option>
+                        <option>大型棚A</option>
+                        <option>大型棚B</option>
+                        <option>小型棚A</option>
+                        <option>小型棚B</option>
+                        <option>小型棚C</option>
+                        <option>ポップアップ（個展）</option>
+                    </select>
+                </label>
+                <label>開始日 <input name="start" type="date" required></label>
+                <label>終了日 <input name="end" type="date"></label>
+                <label>利用面 <input name="faceText" placeholder="例：③・⑨" maxlength="1000"></label>
+                <label>備考 <textarea name="notes" maxlength="1000"></textarea></label>
+            </div>
+            <datalist id="rental-types"><option>棚代無しでの委託</option><option>初月での委託</option><option>初月以降の委託</option><option>ポップアップストアでの委託</option></datalist>
+            <p id="rental-edit-status" role="status"></p>
+            <div class="toolbar"><button class="primary" type="submit">線表に保存</button><button type="button" id="rental-edit-cancel">キャンセル</button></div>
+        </form>
+    </dialog>
+    <dialog id="rental-drive">
+        <form id="rental-drive-form">
+            <h2>Google Drive用に保存</h2>
+            <p>Google Driveの同期フォルダ、または保存先のExcelファイルを指定してください。</p>
+            <label>保存先のローカルパス <input name="folder" required></label>
+            <p>同名のファイルがある場合は上書きします。</p>
+            <p id="rental-drive-status" role="status"></p>
+            <div class="toolbar"><button class="primary" type="submit">指定先に保存</button><button type="button" id="rental-drive-cancel">閉じる</button></div>
+        </form>
+    </dialog>
+</section>
+<section id="discard-box" class="panel" hidden><p>画面上の未保存変更を破棄しますか？保存済みのファイルは変更しません。</p><button id="discard-confirm">未保存変更を破棄して続ける</button> <button id="discard-cancel">キャンセル</button></section>
+<section class="panel" id="shelf-view"><div class="viewer-title"><h2>3Dで棚の埋まり状況を確認</h2><span>右から大型A・B、小型A・B・C</span></div><p id="shelf-occupants-date" class="note" hidden></p><p id="rental-selection" role="status" hidden></p><div class="toolbar"><button data-camera="all">5台を一覧</button><button data-camera="selected">選んだ棚を拡大</button><button data-camera="front">正面</button><button data-camera="top">上から</button><label><input type="checkbox" id="show-numbers" checked>選んだ棚の番号を表示</label></div><p id="shelf-assignment-selection" role="status"></p><div id="viewer" tabindex="-1" aria-label="3D棚図"><div id="face-labels"></div><p id="viewer-note">3Dを読み込んでいます…</p></div><div class="legend"><span class="free">空きあり</span><span class="used">利用中</span><span class="unknown">確認中</span></div><p class="note">ドラッグで回転・ホイールで拡大縮小。棚や番号を押すと編集対象を選べます。色の区切りは貸出面の目安です。</p><div id="shelf-tabs" class="shelf-tabs"></div><section id="shelf-assignments" aria-labelledby="shelf-assignment-title" hidden><h3 id="shelf-assignment-title">棚・利用面ごとの委託者</h3><div id="shelf-assignment-grid"></div></section></section>
+<section class="panel"><div class="viewer-title"><h2 id="selected-title">棚を選んでください</h2><strong id="aggregate"></strong></div><div class="date-row"><label>確認した日付 <input id="updated-at" type="date"></label><button id="today">今日の日付にする</button><span id="counts"></span></div><div class="bulk"><label for="bulk-status">この棚の全16面を</label><select id="bulk-status"><option>空きあり</option><option>利用中</option><option>確認中</option></select><button id="apply-bulk">まとめて変更</button></div><div class="bulk"><strong id="quick-face">① 左上段・天面</strong><select id="quick-status" aria-label="選んだ面の状態"><option>空きあり</option><option>利用中</option><option>確認中</option></select><button id="apply-face">選んだ面へ反映</button></div><p class="note">面の状態を変更すると、確認日を日本時間の今日に設定します。確認中の面が1つでも残る場合、棚全体は「確認中」です。全て空きなら「空きあり」、全て利用中なら「満室」、それ以外は「一部利用中」になります。</p><p id="shelf-unassigned" class="note" hidden></p><div id="face-editor" class="face-editor"></div><p id="legacy-note" class="note"></p></section>
+<section class="panel publish"><h2>保存・Gitへの反映</h2><div id="git-state"></div><label for="commit-message">変更内容の説明</label><input id="commit-message" type="text" maxlength="200" value="棚の空き状況を更新"><div class="publish-buttons"><button id="save">1. ローカル保存</button><button id="commit" class="primary">2. 保存してGitにコミット</button><button id="push">3. GitHubへプッシュ（公開）</button></div><p class="note">コミット対象は空き状況ファイル1つです。ほかの作業ファイルは含めません。プッシュはmainブランチの未送信コミットをまとめて送ります。表示された未送信件数を確認してください。</p><p id="operation-status" role="status"></p></section>
+<footer><button id="shutdown">管理画面を終了</button><p>この管理画面のファイルはGitの対象外です。公開サイトには送信されません。</p></footer>
+</main><script type="module" src="/admin.js"></script></body></html>
