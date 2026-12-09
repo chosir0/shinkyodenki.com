@@ -24,8 +24,8 @@ const checkbox = id => document.querySelector(`#face-groups input[value="${id}"]
 function toggle(id) {
     const input = checkbox(id);
     if (input.disabled) {
-        status.textContent = input.dataset.occupied === 'true'
-            ? `${input.dataset.faceName}は利用中のため選べません。`
+        status.textContent = input.dataset.unavailable
+            ? `${input.dataset.faceName}は${input.dataset.unavailable}のため選べません。`
             : `${input.dataset.faceName}を選ぶには、${input.dataset.requirement || '利用条件の確認が必要'}です。`;
         return;
     }
@@ -46,8 +46,10 @@ function refresh() {
         const active = hovered === face.id;
         const shown = filter.value === 'all' || filter.value === face.type;
         const input = checkbox(face.id);
-        const occupied = input.dataset.occupied === 'true';
-        const color = occupied ? occupiedColor : colors[face.type];
+        const unavailable = input.dataset.unavailable;
+        const occupied = unavailable === '利用中';
+        const checking = unavailable === '確認中';
+        const color = occupied ? occupiedColor : checking ? 0x687782 : colors[face.type];
         face.mesh.visible = shown;
         face.mesh.material.color.setHex(color);
         face.mesh.material.opacity = active ? .7 : selected || occupied ? .55 : .12;
@@ -57,11 +59,12 @@ function refresh() {
         face.button.hidden = !shown;
         face.button.classList.toggle('is-selected',selected);
         face.button.classList.toggle('is-highlighted',active);
-        face.button.classList.toggle('is-locked',input.disabled && !occupied);
+        face.button.classList.toggle('is-locked',input.disabled && !unavailable);
         face.button.classList.toggle('is-occupied',occupied);
+        face.button.classList.toggle('is-checking',checking);
         face.button.setAttribute('aria-pressed',String(selected));
         face.button.setAttribute('aria-disabled',String(input.disabled));
-        face.button.title = input.dataset.faceName + (occupied ? '（利用中）' : input.disabled ? `（${input.dataset.requirement}）` : '');
+        face.button.title = input.dataset.faceName + (input.disabled ? `（${unavailable || input.dataset.requirement}）` : '');
         face.button.setAttribute('aria-label',face.button.title);
     }
     for (const example of examples) example.group.visible = document.getElementById('show-examples').checked && (filter.value === 'all' || filter.value === example.type);

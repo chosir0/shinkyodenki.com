@@ -23,6 +23,8 @@
 .shelf-contact[hidden]{display:none}
 #result-title{scroll-margin-top:100px}
 .viewer-legend .legend-occupied::before{background:#bc302c}
+.viewer-legend .legend-checking::before{background:#687782}
 .shelf-panel .shelf-number.is-occupied{background:#bc302c;border-color:#95231f;color:#fff}
+.shelf-panel .shelf-number.is-checking{background:#687782;border-color:#4c5961;color:#fff}
 .shelf-panel .face-option.face-occupied{background:#fff1f0;border-color:#d69491}
 .face-occupied .face-price{color:#95231f}

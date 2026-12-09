@@ -54,7 +54,11 @@ if (typeof document !== 'undefined') {
     let reviewedPlan = '';
     let currentPlan = '';
     const activeShelf = () => shelves.find(shelf => shelf.id === shelfPicker.value);
-    const inUse = (shelf,id) => shelf?.faces?.[id] === '利用中';
+    const blockedStatus = (shelf,id) => {
+        if(!shelf)return '';
+        const availability=shelf.faces?.[id] ?? (shelf.status==='満室' ? '利用中' : shelf.status==='空きあり' ? '空きあり' : '確認中');
+        return availability==='空きあり' ? '' : availability;
+    };
     for (const type of ['天面','側面','背面','水平面']) {
         const fieldset = document.createElement('fieldset');
         fieldset.className = 'face-group';
@@ -86,19 +90,19 @@ if (typeof document !== 'undefined') {
         const shelfName = shelf?.name ?? (size === 'large' ? '大型棚' : '小型棚');
         input.setAttribute('aria-invalid',String(!valid));
         document.getElementById('sales-error').textContent = valid ? '' : '売上は0〜1,000,000,000円の整数で入力してください。';
-        const result = calculateShelf(size,new Set([...selected].filter(id=>!inUse(shelf,id))),valid ? sales : 0);
+        const result = calculateShelf(size,new Set([...selected].filter(id=>!blockedStatus(shelf,id))),valid ? sales : 0);
         selected = result.faces;
         for (const checkbox of groups.querySelectorAll('input')) {
             const id = Number(checkbox.value);
             checkbox.checked = selected.has(id);
-            const occupied = inUse(shelf,id);
-            checkbox.dataset.occupied = String(occupied);
-            checkbox.disabled = occupied || !faceAllowed(id,selected);
-            checkbox.closest('label').classList.toggle('face-occupied',occupied);
+            const unavailable = blockedStatus(shelf,id);
+            checkbox.dataset.unavailable = unavailable;
+            checkbox.disabled = Boolean(unavailable) || !faceAllowed(id,selected);
+            checkbox.closest('label').classList.toggle('face-occupied',unavailable==='利用中');
             const face = SHELF_FACES.find(face => face[0] === id);
             checkbox.closest('label').querySelector('.face-dimension').textContent = faceDimensions(size,id);
             const price = `${yen(face[size === 'large' ? 4 : 3])} / 月`;
-            checkbox.closest('label').querySelector('.face-price').textContent = occupied ? '利用中' : price;
+            checkbox.closest('label').querySelector('.face-price').textContent = unavailable || price;
         }
         const names = SHELF_FACES.filter(face => selected.has(face[0])).map(face => `${circled(face[0])}${face[1]}・${face[2]}`);
         const dimensionNames = SHELF_FACES.filter(face => selected.has(face[0])).map(face => `${circled(face[0])}${face[1]}・${face[2]}：${faceDimensions(size,face[0])}`);

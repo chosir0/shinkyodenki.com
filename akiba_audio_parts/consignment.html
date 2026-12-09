@@ -7,7 +7,7 @@
     <title>委託物販売スペース | アキバオーディオパーツセンター</title>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="shelf-simulator.css?v=occupied-faces">
+    <link rel="stylesheet" href="shelf-simulator.css?v=checking-faces">
     <link rel="stylesheet" href="shelf-viewer.fe14290af1ec.css">
     <link rel="stylesheet" href="shelf-availability.v2.css">
 
@@ -72,7 +72,7 @@
                 <h2 id="choose-title">2. 使いたい棚と面を選ぶ</h2>
                 <label for="choose-shelf">希望する棚</label>
                 <select id="choose-shelf"><option value="">棚を選んでください</option></select>
-                <p class="shelf-note">満室の棚と利用中の面は選べません。「確認中」の面は店舗にご相談ください。</p>
+                <p class="shelf-note">満室の棚と、「利用中」「確認中」の面は選べません。</p>
                 <p class="shelf-note">結束バンドを使用した棚のため、寸法には±10mm程度の誤差があります。</p>
                 <p class="shelf-note">大型棚の側面・背面は、下段が床から350mmまで、中段が350〜700mm、上段が700〜1,050mmです。各段の高さは350mmです。</p>
                 <section class="shelf-viewer" aria-labelledby="viewer-title">
@@ -98,7 +98,7 @@
                         <div id="shelf-labels"></div>
                         <p id="viewer-loading" role="status">3Dの棚を読み込んでいます…</p>
                     </div>
-                    <div class="viewer-legend"><span class="legend-top">天面</span><span class="legend-side">側面</span><span class="legend-back">背面</span><span class="legend-floor">水平面</span><span class="legend-occupied">利用中</span><span>● 選択中は濃い色</span></div>
+                    <div class="viewer-legend"><span class="legend-top">天面</span><span class="legend-side">側面</span><span class="legend-back">背面</span><span class="legend-floor">水平面</span><span class="legend-occupied">利用中</span><span class="legend-checking">確認中</span><span>● 選択中は濃い色</span></div>
                     <p id="viewer-status" role="status">番号は棚を正面から見た左右に対応します。</p>
                     <details class="product-planner" id="product-planner">
                         <summary id="products-title">商品の寸法を入力して配置（任意）</summary>
@@ -159,8 +159,8 @@
     <!-- common.jsを参照 -->
     <script src="common.js"></script>
     <script type="module" src="shelf-availability.v1.js?v=shelf-request-2"></script>
-    <script src="shelf-simulator.js?v=occupied-faces"></script>
-    <script type="module" src="shelf-viewer.js?v=occupied-faces"></script>
+    <script src="shelf-simulator.js?v=checking-faces"></script>
+    <script type="module" src="shelf-viewer.js?v=checking-faces"></script>
 
 </body>
 
