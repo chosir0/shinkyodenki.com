@@ -7,7 +7,7 @@
     <title>委託物販売スペース | アキバオーディオパーツセンター</title>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="shelf-simulator.css?v=rental-flow">
+    <link rel="stylesheet" href="shelf-simulator.css?v=shelf-request-2">
     <link rel="stylesheet" href="shelf-viewer.fe14290af1ec.css">
     <link rel="stylesheet" href="shelf-availability.v2.css">
 
@@ -34,8 +34,8 @@
         </section>
         <section class="shelf-rental-flow" aria-labelledby="rental-flow-title">
             <h2 id="rental-flow-title">委託棚ご利用の流れ</h2>
-            <img class="shelf-rental-flow-image" src="images/shelf-rental-flow.png" width="1200" height="880"
-                alt="まこらぼ様の委託棚の展示写真。1. 写真と空き状況を確認。2. 使いたい面と料金を確認。3. 店舗に出展を相談。4. 利用が決まったら展示開始。">
+            <img class="shelf-rental-flow-image" src="images/shelf-rental-flow.png?v=shelf-request-2" width="1200" height="880"
+                alt="まこらぼ様の委託棚の展示写真。1. 棚の空き状況を確認。2. 使いたい棚と面を選ぶ。3. 料金と選択内容を確認。4. 問い合わせ文を作成。5. メールで送信。">
             <div class="shelf-rental-flow-mobile">
                 <figure>
                     <img src="images/shelf-rental-example.jpg" width="640" height="850"
@@ -44,16 +44,17 @@
                 </figure>
                 <ol>
                     <li><a href="#availability-title">写真と空き状況を確認</a><p>「詳しく見る」で、空いている棚と利用面を確認します。</p></li>
-                    <li><a href="#simulator-title">使いたい面と料金を確認</a><p>3D表示で面を選び、料金シミュレーターで費用を確認します。</p></li>
-                    <li><a href="#consult-title">店舗に出展を相談</a><p>商品内容、希望する棚と面番号をお知らせください。「プラン内容をコピー」も使えます。</p></li>
-                    <li><strong>利用が決まったら展示開始</strong><p>店舗と配置・利用条件を確認し、案内に沿って商品を搬入・展示します。</p></li>
+                    <li><a href="#choose-title">使いたい棚と面を選ぶ</a><p>大型棚A・B、小型棚A・B・Cから希望する棚を選び、3D図を見ながら面を選びます。</p></li>
+                    <li><a href="#result-title">料金と選択内容を確認</a><p>棚名、面番号、料金の目安を確認します。</p></li>
+                    <li><strong>問い合わせ文を作成</strong><p>選んだ棚と面番号を引き継ぎ、商品内容などを書き加えます。</p></li>
+                    <li><strong>メールで送信</strong><p>メールアプリで内容を確認し、店舗に送信します。</p></li>
                 </ol>
                 <p class="shelf-note">空き状況と料金は目安です。利用できる面や組み合わせは、店舗へご相談ください。</p>
             </div>
         </section>
         <section class="availability-section" aria-labelledby="availability-title">
             <p class="shelf-eyebrow">展示する場所を確認</p>
-            <h2 id="availability-title">現在の棚の空き状況</h2>
+            <h2 id="availability-title">1. 現在の棚の空き状況を確認</h2>
             <p>右から大型棚A・大型棚B・小型棚A・小型棚B・小型棚Cの順に並んでいます。</p>
             <p class="shelf-note">棚を斜め正面から見た簡略図です。各面の色と番号で空き状況を確認できます。スマートフォンでは横にスクロールして確認できます。</p>
             <div class="availability-legend" aria-label="面の色の意味"><span class="face-free">空きあり</span><span class="face-used">利用中</span><span class="face-unknown">確認中</span></div>
@@ -68,11 +69,10 @@
         <section class="simulator-heading" aria-labelledby="simulator-title"><h2 id="simulator-title">3D表示・料金シミュレーター</h2><p>棚のサイズと展示に使う面を選んで、月々の費用を確認できます。</p></section>
         <div class="shelf-layout" id="shelf-simulator">
             <section class="shelf-panel" aria-labelledby="choose-title">
-                <h2 id="choose-title">1. 棚のサイズを選ぶ</h2>
-                <fieldset class="shelf-sizes"><legend class="sr-only">棚のサイズ</legend>
-                    <label><input type="radio" name="shelf-size" value="small" checked> <strong>小型棚</strong><span>幅700 × 奥行350 × 高さ1,050mm（目安）</span></label>
-                    <label><input type="radio" name="shelf-size" value="large"> <strong>大型棚</strong><span>幅900 × 奥行450 × 高さ1,050mm（目安）</span></label>
-                </fieldset>
+                <h2 id="choose-title">2. 使いたい棚と面を選ぶ</h2>
+                <label for="choose-shelf">希望する棚</label>
+                <select id="choose-shelf"><option value="">棚を選んでください</option></select>
+                <p class="shelf-note">満室の棚と利用中の面は選べません。「確認中」の面は店舗にご相談ください。</p>
                 <p class="shelf-note">結束バンドを使用した棚のため、寸法には±10mm程度の誤差があります。</p>
                 <p class="shelf-note">大型棚の側面・背面は、下段が床から350mmまで、中段が350〜700mm、上段が700〜1,050mmです。各段の高さは350mmです。</p>
                 <section class="shelf-viewer" aria-labelledby="viewer-title">
@@ -127,15 +127,16 @@
                     <details id="face-map-details"><summary>貸出面の番号図を見る</summary><img src="images/shelf-face-map.png" alt="料金プランの番号図。天面①②、左右の側面は上から③④・⑤⑥・⑦⑧、背面は上から⑨⑩・⑪⑫・⑬⑭、棚板の水平面は左⑮・右⑯。" class="shelf-face-map"></details>
                     <p class="shelf-note">棚本体は提供CADデータを使用。色付きの面と区切りは料金プランの図に基づく位置の目安です。正確な利用範囲・設置方法は店舗にご確認ください。</p>
                 </section>
-                <h2>2. 利用する面を選ぶ</h2>
+                <h3>利用する面</h3>
                 <p>チェックを入れると料金が更新されます。左右は棚を正面から見た位置です。</p>
                 <p class="shelf-note">各面の寸法はおおよその区画サイズです。側面は「奥行×高さ」、背面は「幅×高さ」、天面・水平面は「幅×奥行」で表示しています。天面①②の寸法は吊り下げに使う面の範囲です。棚材・固定具・周囲の展示により実際に使える範囲は小さくなるため、商品の寸法には余裕を持たせてください。寸法誤差は±10mm程度です。</p>
-                <div class="shelf-actions"><button type="button" id="select-all">全16面を選ぶ</button><button type="button" id="clear-faces">選択を解除</button></div>
+                <div class="shelf-actions"><button type="button" id="select-all">選べる面をすべて選ぶ</button><button type="button" id="clear-faces">選択を解除</button></div>
                 <div id="face-groups"></div>
+                <button type="button" id="review-shelf-plan" class="shelf-primary" disabled>利用内容を確認する →</button>
                 <div class="shelf-rule"><strong>吊り下げ・置き展示のご利用条件</strong><p>①②は天面からの吊り下げ専用で、上に物は置けません。①は③と⑨の両方、②は④と⑩の両方を選ぶと追加できます。</p><p>⑮⑯は棚板に物を置く専用の面で、吊り下げはできません。⑮は⑤と⑪の両方、⑯は⑥と⑫の両方を選ぶと追加できます。</p><p>必要な面の選択を外して条件を満たさなくなると、対応する①②⑮⑯の選択も解除されます。他の出展者の作品を隠さないよう、配置・大きさは事前にご相談ください。希望が重なる場合は店舗で調整します。</p></div>
             </section>
             <aside class="shelf-panel shelf-result" aria-labelledby="result-title">
-                <p class="shelf-eyebrow">選んだ面の料金</p><h2 id="result-title">お見積もりの目安</h2>
+                <h2 id="result-title" tabindex="-1">3. 料金と選択内容を確認</h2>
                 <div id="quote" aria-live="polite" aria-atomic="true"></div>
                 <label class="sales-label" for="monthly-sales">月間売上の想定（税込・任意）</label>
                 <div class="sales-input"><input type="number" id="monthly-sales" min="0" max="1000000000" step="1" value="0" inputmode="numeric"><span>円</span></div>
@@ -143,11 +144,12 @@
                 <div id="sales-quote" aria-live="polite" aria-atomic="true"></div>
                 <button type="button" class="shelf-primary" id="copy-plan">プラン内容をコピー</button>
                 <p id="copy-status" role="status"></p>
-                <a href="contact.html#shelf-request" id="contact-shelf-plan" class="shelf-contact">このプランについて相談する →</a>
+                <a href="contact.html#shelf-request" id="contact-shelf-plan" class="shelf-contact" hidden>4. 問い合わせ文を作成する →</a>
+                <p id="contact-shelf-hint" class="shelf-note" role="status"></p>
                 <p class="shelf-note">この計算は検討用です。空き状況・予約・契約の確定や、商品の設置を保証するものではありません。手数料の端数処理・実際の精算額は店舗へご確認ください。</p>
             </aside>
         </div>
-        <section class="consignment-consult" aria-labelledby="consult-title"><h2 id="consult-title">問い合わせ・出展相談</h2><p>展示したい商品の内容と、ご希望の棚・利用面をお知らせください。配置や空き状況を確認してご案内します。料金シミュレーターの「プラン内容をコピー」もご利用いただけます。</p><a href="contact.html" class="btn-contact">委託販売・出展について相談する</a></section>
+        <section class="consignment-consult" aria-labelledby="consult-title"><h2 id="consult-title">棚や利用面がまだ決まっていない方</h2><p>商品や展示方法について、店舗に相談できます。</p><a href="contact.html" class="btn-contact">棚を決める前に相談する</a></section>
         <noscript><p class="shelf-panel">料金シミュレータの利用にはJavaScriptを有効にしてください。料金のご相談は<a href="contact.html">お問い合わせ</a>へどうぞ。</p></noscript>
 
     </main>
@@ -156,8 +158,8 @@
     <div id="footer"></div>
     <!-- common.jsを参照 -->
     <script src="common.js"></script>
-    <script type="module" src="shelf-availability.v1.js?v=public-face-diagrams-1"></script>
-    <script src="shelf-simulator.js?v=shelf-contact-1"></script>
+    <script type="module" src="shelf-availability.v1.js?v=shelf-request-2"></script>
+    <script src="shelf-simulator.js?v=shelf-request-2"></script>
     <script type="module" src="shelf-viewer.js?v=product-planner-collapsed-1"></script>
 
 </body>

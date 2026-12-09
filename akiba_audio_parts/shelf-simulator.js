@@ -46,6 +46,15 @@ if (typeof document !== 'undefined') {
     let size = 'small';
     let planText = '';
     const groups = document.getElementById('face-groups');
+    const shelfPicker = document.getElementById('choose-shelf');
+    const review = document.getElementById('review-shelf-plan');
+    const contactLink = document.getElementById('contact-shelf-plan');
+    const contactHint = document.getElementById('contact-shelf-hint');
+    let shelves = [];
+    let reviewedPlan = '';
+    let currentPlan = '';
+    const activeShelf = () => shelves.find(shelf => shelf.id === shelfPicker.value);
+    const inUse = (shelf,id) => shelf?.faces?.[id] === '利用中';
     for (const type of ['天面','側面','背面','水平面']) {
         const fieldset = document.createElement('fieldset');
         fieldset.className = 'face-group';
@@ -72,37 +81,69 @@ if (typeof document !== 'undefined') {
         const input = document.getElementById('monthly-sales');
         const sales = Number(input.value);
         const valid = input.value !== '' && input.validity.valid && Number.isFinite(sales) && Number.isInteger(sales);
+        const shelf = activeShelf();
+        const shelfName = shelf?.name ?? (size === 'large' ? '大型棚' : '小型棚');
         input.setAttribute('aria-invalid',String(!valid));
         document.getElementById('sales-error').textContent = valid ? '' : '売上は0〜1,000,000,000円の整数で入力してください。';
-        const result = calculateShelf(size,selected,valid ? sales : 0);
+        const result = calculateShelf(size,new Set([...selected].filter(id=>!inUse(shelf,id))),valid ? sales : 0);
         selected = result.faces;
         for (const checkbox of groups.querySelectorAll('input')) {
             const id = Number(checkbox.value);
             checkbox.checked = selected.has(id);
-            checkbox.disabled = !faceAllowed(id,selected);
+            checkbox.disabled = inUse(shelf,id) || !faceAllowed(id,selected);
             const face = SHELF_FACES.find(face => face[0] === id);
             checkbox.closest('label').querySelector('.face-dimension').textContent = faceDimensions(size,id);
-            checkbox.closest('label').querySelector('.face-price').textContent = `${yen(face[size === 'large' ? 4 : 3])} / 月`;
+            const price = `${yen(face[size === 'large' ? 4 : 3])} / 月`;
+            checkbox.closest('label').querySelector('.face-price').textContent = inUse(shelf,id) ? '利用中' : price;
         }
         const names = SHELF_FACES.filter(face => selected.has(face[0])).map(face => `${circled(face[0])}${face[1]}・${face[2]}`);
         const dimensionNames = SHELF_FACES.filter(face => selected.has(face[0])).map(face => `${circled(face[0])}${face[1]}・${face[2]}：${faceDimensions(size,face[0])}`);
-        document.getElementById('quote').innerHTML = `<p>${size === 'large' ? '大型棚' : '小型棚'} · ${selected.size}面を選択</p><p class="quote-price">${yen(result.rent)}<small> / 月（税込）</small></p><div class="quote-row"><span>新規契約の初月</span><strong>棚代0円 ＋ 売上の30％</strong></div><div class="quote-row"><span>2か月目以降</span><strong>${yen(result.rent)} ＋ 売上の25％</strong></div><p class="selected-summary">${names.length ? names.join('、') : '左の一覧から利用する面を選んでください。'}</p>`;
+        document.getElementById('quote').innerHTML = `<p>${shelf ? shelfName : '棚は未選択'} · ${selected.size}面を選択</p><p class="quote-price">${yen(result.rent)}<small> / 月（税込）</small></p><div class="quote-row"><span>新規契約の初月</span><strong>棚代0円 ＋ 売上の30％</strong></div><div class="quote-row"><span>2か月目以降</span><strong>${yen(result.rent)} ＋ 売上の25％</strong></div><p class="selected-summary">${names.length ? names.join('、') : '一覧から利用する面を選んでください。'}</p>`;
         document.getElementById('sales-quote').innerHTML = !valid || !selected.size ? '' : `<div class="quote-row"><span>初月の手数料 / 差引額</span><strong>${yen(result.firstFee)} / ${yen(sales-result.firstFee)}</strong></div><div class="quote-row"><span>翌月以降の手数料</span><strong>${yen(result.regularFee)}</strong></div><div class="quote-row"><span>翌月以降の費用合計<br>棚代 ＋ 手数料</span><strong>${yen(result.rent+result.regularFee)}</strong></div><div class="quote-row"><span>翌月以降の差引額<br>売上 − 棚代 − 手数料</span><strong>${yen(sales-result.rent-result.regularFee)}</strong></div>`;
         document.getElementById('copy-plan').disabled = !selected.size || !valid;
-        const query = selected.size ? '?' + new URLSearchParams({faces:[...selected].sort((a,b)=>a-b).map(circled).join('・')}) : '';
-        document.getElementById('contact-shelf-plan').href = 'contact.html' + query + '#shelf-request';
+        currentPlan=shelf && selected.size
+            ? new URLSearchParams({shelf:shelf.id,faces:[...selected].sort((a,b)=>a-b).map(circled).join('・')}).toString()
+            : '';
+        if(currentPlan!==reviewedPlan)reviewedPlan='';
+        review.disabled=!currentPlan;
+        contactLink.hidden=!reviewedPlan;
+        contactLink.href='contact.html?'+currentPlan+'#shelf-request';
+        contactHint.textContent=reviewedPlan ? 'ここまでの操作で予約やメール送信は行われません。'
+            : currentPlan ? '「利用内容を確認する」を押すと、問い合わせ文の作成に進めます。'
+                : '希望する棚と利用面を選んでください。';
         document.getElementById('copy-status').textContent = '';
-        planText = `委託棚の相談プラン（税込・参考）\n${size === 'large' ? '大型棚' : '小型棚'}\n利用面と寸法の目安：\n${dimensionNames.join('\n')}\n月額棚代：${yen(result.rent)}\n初月：棚代0円＋販売手数料30％\n2か月目以降：棚代＋販売手数料25％\n想定月間売上：${yen(valid ? sales : 0)}\n初月手数料：${yen(result.firstFee)}\n翌月以降の棚代・手数料合計：${yen(result.rent+result.regularFee)}\n寸法には±10mm程度の誤差があります。空き状況・配置・契約条件は店舗に確認。`;
+        planText = `委託棚の相談プラン（税込・参考）\n${shelfName}\n利用面と寸法の目安：\n${dimensionNames.join('\n')}\n月額棚代：${yen(result.rent)}\n初月：棚代0円＋販売手数料30％\n2か月目以降：棚代＋販売手数料25％\n想定月間売上：${yen(valid ? sales : 0)}\n初月手数料：${yen(result.firstFee)}\n翌月以降の棚代・手数料合計：${yen(result.rent+result.regularFee)}\n寸法には±10mm程度の誤差があります。空き状況・配置・契約条件は店舗に確認。`;
         window.shelfState = {size, selected:[...selected]};
         window.dispatchEvent(new CustomEvent('shelf-state-change',{detail:window.shelfState}));
     }
     groups.addEventListener('change',event => {
-        if (!event.target.matches('input[type="checkbox"]')) return;
+        if (!event.target.matches('input[type="checkbox"]') || event.target.disabled) return;
         const id = Number(event.target.value);
         event.target.checked ? selected.add(id) : selected.delete(id);
         update();
     });
-    document.querySelectorAll('input[name="shelf-size"]').forEach(input => input.addEventListener('change',() => {size=input.value;update();}));
+    shelfPicker.addEventListener('change',() => {size=activeShelf()?.size??'small';update();});
+    review.addEventListener('click',()=>{
+        if(!currentPlan)return;
+        reviewedPlan=currentPlan;
+        update();
+        const heading=document.getElementById('result-title');
+        heading.scrollIntoView({block:'start'});
+        heading.focus({preventScroll:true});
+    });
+    window.addEventListener('shelf-request-options',event=>{
+        shelves=event.detail;
+        for(const shelf of [...shelves].reverse()){
+            const option=new Option(shelf.name+'（'+shelf.status+'）',shelf.id);
+            option.disabled=shelf.status==='満室';
+            shelfPicker.add(option);
+        }
+        update();
+    });
+    window.addEventListener('shelf-request-select',event=>{
+        shelfPicker.value=event.detail;
+        shelfPicker.dispatchEvent(new Event('change'));
+    });
     document.getElementById('select-all').addEventListener('click',() => {selected=new Set(SHELF_FACES.map(face=>face[0]));update();});
     document.getElementById('clear-faces').addEventListener('click',() => {selected.clear();update();});
     document.getElementById('monthly-sales').addEventListener('input',update);

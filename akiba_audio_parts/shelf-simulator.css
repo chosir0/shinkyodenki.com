@@ -18,3 +18,7 @@
     .shelf-rental-flow li::marker,.shelf-rental-flow a{color:#146344;font-weight:bold}
     .shelf-rental-flow li p{margin:4px 0 0;font-size:14px;line-height:1.65}
 }
+#choose-shelf{display:block;width:100%;box-sizing:border-box;margin:8px 0 12px;padding:12px;border:1px solid var(--border-color);border-radius:6px;background:#fff;color:var(--text-color);font:inherit;scroll-margin-top:100px}
+.availability-detail-button.availability-choose-shelf{margin-top:6px}
+.shelf-contact[hidden]{display:none}
+#result-title{scroll-margin-top:100px}

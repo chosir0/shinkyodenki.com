@@ -72,11 +72,12 @@
                     </fieldset>
 
                     <label for="message" style="display: block; font-weight: bold; margin-bottom: 8px;">お問い合わせ内容 <span style="color: #c00;">*</span></label>
-                    <textarea id="message" placeholder="委託販売のご相談、ワークショップ体験のご予約、展示希望、パーツの在庫確認など、お気軽にご記入ください。" required></textarea>
+                    <textarea id="message" placeholder="委託棚のご相談では、商品内容や展示方法、利用開始の希望時期をお書きください。その他のお問い合わせもこちらにご入力ください。" required></textarea>
 
                     <button type="button" class="btn-contact" onclick="sendMail()" style="border: none; cursor: pointer; font-size: 18px; width: 100%; max-width: 320px; display: block; margin: 20px auto 0;">
-                        メール作成
+                        メールアプリを開く
                     </button>
+                    <p id="shelf-mail-next">メールアプリで宛先と本文を確認し、送信してください。</p>
 
                 </form>
 
@@ -94,8 +95,16 @@
 
     <script>
     const preferredFaces = document.getElementById("preferred-faces");
-    const planFaces = new URLSearchParams(location.search).get("faces") || "";
+    const plan = new URLSearchParams(location.search);
+    const planFaces = plan.get("faces") || "";
     if (/^[①-⑯](?:・[①-⑯]){0,15}$/.test(planFaces)) preferredFaces.value = planFaces;
+    const planShelf = Array.from(document.querySelectorAll("#preferred-shelf [data-shelf]"))
+        .find(option => option.dataset.shelf === plan.get("shelf"));
+    if (planShelf) {
+        document.getElementById("preferred-shelf").value = planShelf.value;
+        document.querySelector("#shelf-request legend").textContent = "4. 問い合わせ文を作成";
+        document.getElementById("shelf-mail-next").textContent = "5. メールアプリで宛先と本文を確認し、送信してください。利用可否は店舗からの返信でご確認ください。";
+    }
 
     function sendMail() {
         const name = document.getElementById("name").value.trim();

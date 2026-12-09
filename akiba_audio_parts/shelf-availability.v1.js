@@ -110,7 +110,19 @@ function render(rows) {
         const available=Object.entries(displayFaces(row)).filter(([,status])=>status==='空きあり').map(([id])=>String.fromCodePoint(0x245f+Number(id)));
         const free=document.createElement('p');free.className='availability-free-faces';free.textContent=available.length?'空いている面：'+available.join(' '):'空きが確認できている面はありません';card.append(free);
         const button=document.createElement('button');button.type='button';button.className='availability-detail-button';button.textContent=row.name+'を詳しく見る';button.addEventListener('click',()=>{showDetail(row);detail.scrollIntoView({block:'nearest'});});card.append(button);
+        if(row.status!=='満室'){
+            const choose=document.createElement('button');
+            choose.type='button';
+            choose.className='availability-detail-button availability-choose-shelf';
+            choose.textContent=row.name+'を選ぶ';
+            choose.addEventListener('click',()=>{
+                window.dispatchEvent(new CustomEvent('shelf-request-select',{detail:row.id}));
+                document.getElementById('choose-shelf')?.focus();
+            });
+            card.append(choose);
+        }
     }
+    window.dispatchEvent(new CustomEvent('shelf-request-options',{detail:rows}));
     showDetail(rows.find(row=>row.id==='large-a')||rows[0]);detail.open=false;
 }
 if(typeof document!=='undefined'&&document.getElementById('availability-map')){
