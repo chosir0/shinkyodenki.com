@@ -72,6 +72,7 @@ if (typeof document !== 'undefined') {
             label.innerHTML = `<input type="checkbox" value="${id}"><span>${circled(id)} ${face[1]}${FACE_USAGE[id] ? `<small class="face-usage">${FACE_USAGE[id]}</small>` : ''}<small class="face-dimension"></small><span class="face-price"></span>${requirement ? `<small>${requirement}</small>` : ''}</span>`;
             label.querySelector('input').dataset.requirement = requirement;
             label.querySelector('input').dataset.usage = FACE_USAGE[id] || '';
+            label.querySelector('input').dataset.faceName = `${circled(id)} ${face[1]}・${face[2]}`;
             grid.append(label);
         }
         fieldset.append(grid);
@@ -90,11 +91,14 @@ if (typeof document !== 'undefined') {
         for (const checkbox of groups.querySelectorAll('input')) {
             const id = Number(checkbox.value);
             checkbox.checked = selected.has(id);
-            checkbox.disabled = inUse(shelf,id) || !faceAllowed(id,selected);
+            const occupied = inUse(shelf,id);
+            checkbox.dataset.occupied = String(occupied);
+            checkbox.disabled = occupied || !faceAllowed(id,selected);
+            checkbox.closest('label').classList.toggle('face-occupied',occupied);
             const face = SHELF_FACES.find(face => face[0] === id);
             checkbox.closest('label').querySelector('.face-dimension').textContent = faceDimensions(size,id);
             const price = `${yen(face[size === 'large' ? 4 : 3])} / 月`;
-            checkbox.closest('label').querySelector('.face-price').textContent = inUse(shelf,id) ? '利用中' : price;
+            checkbox.closest('label').querySelector('.face-price').textContent = occupied ? '利用中' : price;
         }
         const names = SHELF_FACES.filter(face => selected.has(face[0])).map(face => `${circled(face[0])}${face[1]}・${face[2]}`);
         const dimensionNames = SHELF_FACES.filter(face => selected.has(face[0])).map(face => `${circled(face[0])}${face[1]}・${face[2]}：${faceDimensions(size,face[0])}`);
@@ -113,7 +117,7 @@ if (typeof document !== 'undefined') {
                 : '希望する棚と利用面を選んでください。';
         document.getElementById('copy-status').textContent = '';
         planText = `委託棚の相談プラン（税込・参考）\n${shelfName}\n利用面と寸法の目安：\n${dimensionNames.join('\n')}\n月額棚代：${yen(result.rent)}\n初月：棚代0円＋販売手数料30％\n2か月目以降：棚代＋販売手数料25％\n想定月間売上：${yen(valid ? sales : 0)}\n初月手数料：${yen(result.firstFee)}\n翌月以降の棚代・手数料合計：${yen(result.rent+result.regularFee)}\n寸法には±10mm程度の誤差があります。空き状況・配置・契約条件は店舗に確認。`;
-        window.shelfState = {size, selected:[...selected]};
+        window.shelfState = {size, shelfId:shelf?.id, selected:[...selected]};
         window.dispatchEvent(new CustomEvent('shelf-state-change',{detail:window.shelfState}));
     }
     groups.addEventListener('change',event => {

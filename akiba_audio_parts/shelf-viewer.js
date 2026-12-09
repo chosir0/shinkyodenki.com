@@ -8,6 +8,7 @@ const loading = document.getElementById('viewer-loading');
 const status = document.getElementById('viewer-status');
 const filter = document.getElementById('viewer-filter');
 const colors = {天面:0x84b941,側面:0x009dce,背面:0xe7ac00,水平面:0x49a46a};
+const occupiedColor = 0xbc302c;
 const configs = {
     small:{width:700,depth:350,height:1052,levels:[1050,700,350,0],shelf:353},
     large:{width:900,depth:450,height:1050,levels:[1050,700,350,0],shelf:353}
@@ -23,12 +24,14 @@ const checkbox = id => document.querySelector(`#face-groups input[value="${id}"]
 function toggle(id) {
     const input = checkbox(id);
     if (input.disabled) {
-        status.textContent = `${number(id)}は、${input.dataset.requirement}です。`;
+        status.textContent = input.dataset.occupied === 'true'
+            ? `${input.dataset.faceName}は利用中のため選べません。`
+            : `${input.dataset.faceName}を選ぶには、${input.dataset.requirement || '利用条件の確認が必要'}です。`;
         return;
     }
     input.checked = !input.checked;
     input.dispatchEvent(new Event('change',{bubbles:true}));
-    status.textContent = `${input.closest('label').innerText.split('\n')[0]}・${input.closest('fieldset').querySelector('legend').textContent}を${input.checked ? '選択しました' : '解除しました'}。${input.dataset.usage ? input.dataset.usage+'です。' : ''}料金を更新しました。`;
+    status.textContent = `${input.dataset.faceName}の選択を${input.checked ? '追加しました' : '解除しました'}。料金を更新しました。`;
 }
 
 function highlight(id) {
@@ -42,17 +45,23 @@ function refresh() {
         const selected = state.selected.includes(face.id);
         const active = hovered === face.id;
         const shown = filter.value === 'all' || filter.value === face.type;
+        const input = checkbox(face.id);
+        const occupied = input.dataset.occupied === 'true';
+        const color = occupied ? occupiedColor : colors[face.type];
         face.mesh.visible = shown;
-        face.mesh.material.opacity = active ? .7 : selected ? .55 : .12;
+        face.mesh.material.color.setHex(color);
+        face.mesh.material.opacity = active ? .7 : selected || occupied ? .55 : .12;
         face.outline.visible = shown;
-        face.outline.material.opacity = active || selected ? 1 : .45;
+        face.outline.material.color.setHex(color);
+        face.outline.material.opacity = active || selected || occupied ? 1 : .45;
         face.button.hidden = !shown;
         face.button.classList.toggle('is-selected',selected);
         face.button.classList.toggle('is-highlighted',active);
-        face.button.classList.toggle('is-locked',checkbox(face.id).disabled);
+        face.button.classList.toggle('is-locked',input.disabled && !occupied);
+        face.button.classList.toggle('is-occupied',occupied);
         face.button.setAttribute('aria-pressed',String(selected));
-        face.button.setAttribute('aria-disabled',String(checkbox(face.id).disabled));
-        face.button.title = `${checkbox(face.id).closest('label').innerText.replace(/\n/g,' ')}・${face.type}`;
+        face.button.setAttribute('aria-disabled',String(input.disabled));
+        face.button.title = input.dataset.faceName + (occupied ? '（利用中）' : input.disabled ? `（${input.dataset.requirement}）` : '');
         face.button.setAttribute('aria-label',face.button.title);
     }
     for (const example of examples) example.group.visible = document.getElementById('show-examples').checked && (filter.value === 'all' || filter.value === example.type);
@@ -327,6 +336,7 @@ try {
     document.getElementById('face-groups').addEventListener('pointerover',event=>{const label=event.target.closest('.face-option');if(label)highlight(Number(label.querySelector('input').value));});
     document.getElementById('face-groups').addEventListener('pointerleave',()=>highlight(null));
     window.addEventListener('shelf-state-change',event=>{
+        if(state.shelfId!==event.detail.shelfId)status.textContent='番号を押して利用面を確認できます。';
         state=event.detail;
         if (state.size!==currentSize) setSize(state.size);
         else {refresh();renderProducts();}

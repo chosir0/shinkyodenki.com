@@ -22,3 +22,7 @@
 .availability-detail-button.availability-choose-shelf{margin-top:6px}
 .shelf-contact[hidden]{display:none}
 #result-title{scroll-margin-top:100px}
+.viewer-legend .legend-occupied::before{background:#bc302c}
+.shelf-panel .shelf-number.is-occupied{background:#bc302c;border-color:#95231f;color:#fff}
+.shelf-panel .face-option.face-occupied{background:#fff1f0;border-color:#d69491}
+.face-occupied .face-price{color:#95231f}
