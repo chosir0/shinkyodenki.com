@@ -57,14 +57,15 @@
                     <fieldset id="shelf-request">
                         <legend>委託棚のご希望（任意）</legend>
                         <label for="preferred-shelf">希望する棚</label>
-                        <select id="preferred-shelf">
+                        <select id="preferred-shelf" aria-describedby="preferred-shelf-status">
                             <option value="">未定・相談したい</option>
-                            <option>大型棚A</option>
-                            <option>大型棚B</option>
-                            <option>小型棚A</option>
-                            <option>小型棚B</option>
-                            <option>小型棚C</option>
+                            <option value="大型棚A" data-shelf="large-a">大型棚A</option>
+                            <option value="大型棚B" data-shelf="large-b">大型棚B</option>
+                            <option value="小型棚A" data-shelf="small-a">小型棚A</option>
+                            <option value="小型棚B" data-shelf="small-b">小型棚B</option>
+                            <option value="小型棚C" data-shelf="small-c">小型棚C</option>
                         </select>
+                        <p id="preferred-shelf-status" role="status"></p>
                         <label for="preferred-faces">希望する利用面</label>
                         <input type="text" id="preferred-faces" maxlength="120" placeholder="例：⑤・⑪・⑮（複数可）">
                         <p><a href="consignment.html#availability-title">棚の配置・面番号・空き状況を確認する</a></p>
@@ -125,6 +126,33 @@
 
         location.href = "mailto:yusei-kni@outlook.jp?subject=" + subject + "&body=" + body;
     }
+    </script>
+    <script type="module">
+        import {availabilityRows} from './shelf-availability.v1.js';
+
+        const select = document.getElementById('preferred-shelf');
+        const status = document.getElementById('preferred-shelf-status');
+        select.disabled = true;
+        status.textContent = '棚の空き状況を確認しています。';
+        try {
+            const response = await fetch('shelf-availability.json', {
+                cache: 'no-store',
+                signal: AbortSignal.timeout(5000)
+            });
+            if (!response.ok) throw new Error('棚の空き状況を取得できませんでした。');
+            const rows = availabilityRows(await response.json());
+            for (const option of select.querySelectorAll('[data-shelf]')) {
+                const row = rows.find(shelf => shelf.id === option.dataset.shelf);
+                option.textContent = row.name + '（' + row.status + '）';
+                option.disabled = row.status === '満室';
+            }
+            if (select.selectedOptions[0]?.disabled) select.value = '';
+            status.textContent = '満室の棚は選択できません。一部利用中の棚は空いている面をご確認ください。';
+        } catch {
+            status.textContent = '最新の空き状況を確認できませんでした。ご希望の棚を選んで店舗へご相談ください。';
+        } finally {
+            select.disabled = false;
+        }
     </script>
 
 </body>
