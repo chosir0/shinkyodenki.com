@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>お問い合わせ | アキバオーディオパーツセンター</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=shelf-contact-1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +54,22 @@
                     <label for="email" style="display: block; font-weight: bold; margin-bottom: 8px;">メールアドレス <span style="color: #c00;">*</span></label>
                     <input type="email" id="email" placeholder="例：example@domain.com" required>
 
+                    <fieldset id="shelf-request">
+                        <legend>委託棚のご希望（任意）</legend>
+                        <label for="preferred-shelf">希望する棚</label>
+                        <select id="preferred-shelf">
+                            <option value="">未定・相談したい</option>
+                            <option>大型棚A</option>
+                            <option>大型棚B</option>
+                            <option>小型棚A</option>
+                            <option>小型棚B</option>
+                            <option>小型棚C</option>
+                        </select>
+                        <label for="preferred-faces">希望する利用面</label>
+                        <input type="text" id="preferred-faces" maxlength="120" placeholder="例：⑤・⑪・⑮（複数可）">
+                        <p><a href="consignment.html#availability-title">棚の配置・面番号・空き状況を確認する</a></p>
+                    </fieldset>
+
                     <label for="message" style="display: block; font-weight: bold; margin-bottom: 8px;">お問い合わせ内容 <span style="color: #c00;">*</span></label>
                     <textarea id="message" placeholder="委託販売のご相談、ワークショップ体験のご予約、展示希望、パーツの在庫確認など、お気軽にご記入ください。" required></textarea>
 
@@ -76,11 +92,20 @@
     <script src="common.js"></script>
 
     <script>
+    const preferredFaces = document.getElementById("preferred-faces");
+    const planFaces = new URLSearchParams(location.search).get("faces") || "";
+    if (/^[①-⑯](?:・[①-⑯]){0,15}$/.test(planFaces)) preferredFaces.value = planFaces;
+
     function sendMail() {
         const name = document.getElementById("name").value.trim();
         const tel = document.getElementById("tel").value.trim();
         const email = document.getElementById("email").value.trim();
         const message = document.getElementById("message").value.trim();
+        const shelf = document.getElementById("preferred-shelf").value;
+        const faces = preferredFaces.value.trim();
+        const shelfRequest = shelf || faces
+            ? "希望する棚：" + (shelf || "未定・相談したい") + "\n希望する利用面：" + (faces || "未定・相談したい") + "\n\n"
+            : "";
 
         if (!name || !email || !message) {
             alert("お名前、メールアドレス、お問い合わせ内容をご入力ください。");
@@ -93,6 +118,7 @@
             "お名前：" + name + "\n" +
             "電話番号：" + (tel || "未記入") + "\n" +
             "メールアドレス：" + email + "\n\n" +
+            shelfRequest +
             "■お問い合わせ内容\n" +
             message
         );

@@ -693,6 +693,29 @@ textarea {
     resize: vertical;
 }
 
+#shelf-request {
+    min-width: 0;
+    margin: 0 0 20px;
+    padding: 12px 16px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+#shelf-request legend, #shelf-request label { font-weight: bold; }
+#shelf-request label { display: block; margin-bottom: 8px; }
+#preferred-shelf {
+    display: block;
+    width: 100%;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font: inherit;
+    color: var(--text-color);
+    background: #fff;
+}
+#shelf-request p { margin: 0; font-size: 14px; }
+#shelf-request a { color: var(--main-color); }
+
 /* ---------------- */
 /* レスポンシブ対応（タブレット・スマホ） */
 /* ---------------- */
