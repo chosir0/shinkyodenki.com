@@ -7,7 +7,7 @@
     <title>委託物販売スペース | アキバオーディオパーツセンター</title>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="shelf-simulator.css?v=checking-faces">
+    <link rel="stylesheet" href="shelf-simulator.css?v=shelf-first">
     <link rel="stylesheet" href="shelf-viewer.fe14290af1ec.css">
     <link rel="stylesheet" href="shelf-availability.v2.css">
 
@@ -73,6 +73,7 @@
                 <label for="choose-shelf">希望する棚</label>
                 <select id="choose-shelf"><option value="">棚を選んでください</option></select>
                 <p class="shelf-note">満室の棚と、「利用中」「確認中」の面は選べません。</p>
+                <div id="shelf-controls" hidden>
                 <p class="shelf-note">結束バンドを使用した棚のため、寸法には±10mm程度の誤差があります。</p>
                 <p class="shelf-note">大型棚の側面・背面は、下段が床から350mmまで、中段が350〜700mm、上段が700〜1,050mmです。各段の高さは350mmです。</p>
                 <section class="shelf-viewer" aria-labelledby="viewer-title">
@@ -134,9 +135,12 @@
                 <div id="face-groups"></div>
                 <button type="button" id="review-shelf-plan" class="shelf-primary" disabled>利用内容を確認する →</button>
                 <div class="shelf-rule"><strong>吊り下げ・置き展示のご利用条件</strong><p>①②は天面からの吊り下げ専用で、上に物は置けません。①は③と⑨の両方、②は④と⑩の両方を選ぶと追加できます。</p><p>⑮⑯は棚板に物を置く専用の面で、吊り下げはできません。⑮は⑤と⑪の両方、⑯は⑥と⑫の両方を選ぶと追加できます。</p><p>必要な面の選択を外して条件を満たさなくなると、対応する①②⑮⑯の選択も解除されます。他の出展者の作品を隠さないよう、配置・大きさは事前にご相談ください。希望が重なる場合は店舗で調整します。</p></div>
+                </div>
             </section>
             <aside class="shelf-panel shelf-result" aria-labelledby="result-title">
                 <h2 id="result-title" tabindex="-1">3. 料金と選択内容を確認</h2>
+                <p id="shelf-quote-placeholder">希望する棚を選ぶと、料金シミュレーターが使えます。</p>
+                <div id="shelf-quote-controls" hidden>
                 <div id="quote" aria-live="polite" aria-atomic="true"></div>
                 <label class="sales-label" for="monthly-sales">月間売上の想定（税込・任意）</label>
                 <div class="sales-input"><input type="number" id="monthly-sales" min="0" max="1000000000" step="1" value="0" inputmode="numeric"><span>円</span></div>
@@ -147,6 +151,7 @@
                 <a href="contact.html#shelf-request" id="contact-shelf-plan" class="shelf-contact" hidden>4. 問い合わせ文を作成する →</a>
                 <p id="contact-shelf-hint" class="shelf-note" role="status"></p>
                 <p class="shelf-note">この計算は検討用です。空き状況・予約・契約の確定や、商品の設置を保証するものではありません。手数料の端数処理・実際の精算額は店舗へご確認ください。</p>
+                </div>
             </aside>
         </div>
         <section class="consignment-consult" aria-labelledby="consult-title"><h2 id="consult-title">棚や利用面がまだ決まっていない方</h2><p>商品や展示方法について、店舗に相談できます。</p><a href="contact.html" class="btn-contact">棚を決める前に相談する</a></section>
@@ -159,8 +164,8 @@
     <!-- common.jsを参照 -->
     <script src="common.js"></script>
     <script type="module" src="shelf-availability.v1.js?v=shelf-request-2"></script>
-    <script src="shelf-simulator.js?v=checking-faces"></script>
-    <script type="module" src="shelf-viewer.js?v=checking-faces"></script>
+    <script src="shelf-simulator.js?v=shelf-first"></script>
+    <script type="module" src="shelf-viewer.js?v=shelf-first"></script>
 
 </body>
 

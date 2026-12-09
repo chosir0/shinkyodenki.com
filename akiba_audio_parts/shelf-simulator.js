@@ -50,10 +50,12 @@ if (typeof document !== 'undefined') {
     const review = document.getElementById('review-shelf-plan');
     const contactLink = document.getElementById('contact-shelf-plan');
     const contactHint = document.getElementById('contact-shelf-hint');
+    const salesInput = document.getElementById('monthly-sales');
+    const savedPlan = history.state?.shelfPlan;
     let shelves = [];
     let reviewedPlan = '';
     let currentPlan = '';
-    const activeShelf = () => shelves.find(shelf => shelf.id === shelfPicker.value);
+    const activeShelf = () => shelves.find(shelf => shelf.id === shelfPicker.value && shelf.status!=='満室');
     const blockedStatus = (shelf,id) => {
         if(!shelf)return '';
         const availability=shelf.faces?.[id] ?? (shelf.status==='満室' ? '利用中' : shelf.status==='空きあり' ? '空きあり' : '確認中');
@@ -83,11 +85,29 @@ if (typeof document !== 'undefined') {
         groups.append(fieldset);
     }
     function update() {
-        const input = document.getElementById('monthly-sales');
+        const shelf = activeShelf();
+        document.getElementById('shelf-controls').hidden = !shelf;
+        document.getElementById('shelf-quote-controls').hidden = !shelf;
+        document.getElementById('shelf-quote-placeholder').hidden = Boolean(shelf);
+        if(!shelf){
+            selected.clear();
+            reviewedPlan=currentPlan=planText='';
+            document.getElementById('quote').replaceChildren();
+            document.getElementById('sales-quote').replaceChildren();
+            for(const checkbox of groups.querySelectorAll('input')){
+                checkbox.checked=false;
+                checkbox.disabled=true;
+            }
+            review.disabled=true;
+            contactLink.hidden=true;
+            window.shelfState={size,selected:[]};
+            window.dispatchEvent(new CustomEvent('shelf-state-change',{detail:window.shelfState}));
+            return;
+        }
+        const input = salesInput;
         const sales = Number(input.value);
         const valid = input.value !== '' && input.validity.valid && Number.isFinite(sales) && Number.isInteger(sales);
-        const shelf = activeShelf();
-        const shelfName = shelf?.name ?? (size === 'large' ? '大型棚' : '小型棚');
+        const shelfName = shelf.name;
         input.setAttribute('aria-invalid',String(!valid));
         document.getElementById('sales-error').textContent = valid ? '' : '売上は0〜1,000,000,000円の整数で入力してください。';
         const result = calculateShelf(size,new Set([...selected].filter(id=>!blockedStatus(shelf,id))),valid ? sales : 0);
@@ -125,7 +145,7 @@ if (typeof document !== 'undefined') {
         window.dispatchEvent(new CustomEvent('shelf-state-change',{detail:window.shelfState}));
     }
     groups.addEventListener('change',event => {
-        if (!event.target.matches('input[type="checkbox"]') || event.target.disabled) return;
+        if (!activeShelf() || !event.target.matches('input[type="checkbox"]') || event.target.disabled) return;
         const id = Number(event.target.value);
         event.target.checked ? selected.add(id) : selected.delete(id);
         update();
@@ -139,6 +159,12 @@ if (typeof document !== 'undefined') {
         heading.scrollIntoView({block:'start'});
         heading.focus({preventScroll:true});
     });
+    contactLink.addEventListener('click',()=>{
+        if(!reviewedPlan)return;
+        history.replaceState({...history.state,shelfPlan:{
+            shelfId:shelfPicker.value,faces:[...selected],sales:salesInput.value,reviewedPlan
+        }},'');
+    });
     window.addEventListener('shelf-request-options',event=>{
         shelves=event.detail;
         for(const shelf of [...shelves].reverse()){
@@ -146,15 +172,22 @@ if (typeof document !== 'undefined') {
             option.disabled=shelf.status==='満室';
             shelfPicker.add(option);
         }
+        if(savedPlan && shelves.some(shelf=>shelf.id===savedPlan.shelfId&&shelf.status!=='満室')){
+            shelfPicker.value=savedPlan.shelfId;
+            size=activeShelf().size;
+            salesInput.value=savedPlan.sales;
+            selected=new Set(savedPlan.faces);
+            reviewedPlan=savedPlan.reviewedPlan;
+        }
         update();
     });
     window.addEventListener('shelf-request-select',event=>{
         shelfPicker.value=event.detail;
         shelfPicker.dispatchEvent(new Event('change'));
     });
-    document.getElementById('select-all').addEventListener('click',() => {selected=new Set(SHELF_FACES.map(face=>face[0]));update();});
+    document.getElementById('select-all').addEventListener('click',() => {if(!activeShelf())return;selected=new Set(SHELF_FACES.map(face=>face[0]));update();});
     document.getElementById('clear-faces').addEventListener('click',() => {selected.clear();update();});
-    document.getElementById('monthly-sales').addEventListener('input',update);
+    salesInput.addEventListener('input',update);
     document.getElementById('copy-plan').addEventListener('click',async () => {
         try {await navigator.clipboard.writeText(planText+(window.shelfProductsText || ''));document.getElementById('copy-status').textContent='コピーしました。お問い合わせ本文に貼り付けてご利用ください。';}
         catch {document.getElementById('copy-status').textContent='コピーできませんでした。表示された利用面と料金をお問い合わせ本文にご記入ください。';}

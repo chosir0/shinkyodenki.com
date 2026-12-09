@@ -288,6 +288,7 @@ try {
     scene.add(light);
     new ResizeObserver(() => {
         const {width,height} = viewport.getBoundingClientRect();
+        if(!width||!height)return;
         renderer.setSize(width,height,false);
         camera.aspect = width/height;
         camera.updateProjectionMatrix();
@@ -341,6 +342,7 @@ try {
     window.addEventListener('shelf-state-change',event=>{
         if(state.shelfId!==event.detail.shelfId)status.textContent='番号を押して利用面を確認できます。';
         state=event.detail;
+        if(!state.shelfId)return;
         if (state.size!==currentSize) setSize(state.size);
         else {refresh();renderProducts();}
     });
@@ -349,7 +351,7 @@ try {
         loading.hidden=false;
         loading.textContent='3D表示が中断されました。ページを再読み込みするか、下の番号図をご確認ください。';
     });
-    setSize(state.size);
+    if(state.shelfId)setSize(state.size);
 } catch(error) {
     loading.textContent='この環境では3D表示を利用できません。下の番号図をご確認ください。料金計算はそのまま利用できます。';
     document.getElementById('face-map-details').open=true;
