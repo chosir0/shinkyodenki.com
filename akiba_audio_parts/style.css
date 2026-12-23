@@ -224,6 +224,46 @@ main {
 }
 
 /* 3大スペース紹介（チラシの緑枠3カラム） */
+.product-menu {
+    max-width: 1200px;
+    margin: 0 auto 40px;
+}
+
+.product-menu a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2vw, 22px);
+    padding: 24px 12px;
+    border-radius: 14px;
+    background: var(--main-color);
+    color: white;
+    font-size: clamp(18px, 3vw, 26px);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 5px 14px #006b3b20;
+}
+
+.product-menu a::before,
+.product-menu a::after {
+    content: "";
+    flex: 1;
+    height: 48px;
+    max-width: 310px;
+    background: url("images/menu-traces.svg") right center no-repeat;
+}
+
+.product-menu a::after { transform: scaleX(-1); }
+.product-menu a:hover { background-color: var(--main-hover); }
+.product-menu a:focus-visible { outline: 3px solid #153f32; outline-offset: 4px; }
+
+@media (max-width: 600px) {
+    .product-menu { margin-bottom: 28px; }
+    .product-menu a { padding: 18px 8px; }
+    .product-menu a::before, .product-menu a::after { display: none; }
+    .product-menu svg { width: 23px; height: 23px; }
+}
+
 .spaces-section {
     max-width: 1200px;
     margin: 0 auto 40px;
