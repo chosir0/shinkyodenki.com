@@ -44,7 +44,7 @@
   const price=node('span','price',p.price==null?'価格未設定':'¥'+Number(p.price).toLocaleString('ja-JP'))
   if(p.price!=null)price.append(node('small','','税込'))
   const bottom=node('span','price-line')
-  bottom.append(price,node('span','stock','在庫 n'))
+  bottom.append(price,node('span','stock','在庫 '+(Number.isSafeInteger(p.stock)&&p.stock>=0?p.stock+'点':'n')))
   const name=node('strong','item-name',p.name)
   if(detail){name.id='itemTitle';caption.append(node('span','code',p.category||'その他'))}
   caption.append(node('span','code','No. '+p.code),name,bottom)
