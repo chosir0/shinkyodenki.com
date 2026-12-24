@@ -3,3 +3,6 @@
 
 /akiba_audio_parts/inventory.json
   Cache-Control: no-store
+
+/akiba_audio_parts/inventory.js
+  Cache-Control: no-cache, must-revalidate
